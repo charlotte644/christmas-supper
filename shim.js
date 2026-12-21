@@ -1,4 +1,26 @@
 /**
+ * The closed season. Every page loads this file first, so between these two dates every link (the
+ * main one, the private one and the buttons in old emails) goes to the thank-you note in closed.html.
+ * Nothing is deleted. Both dates fall in GMT, so UTC times are London times.
+ */
+(function () {
+  var CLOSES = Date.UTC(2026, 11, 25);    // 25 December 2026, midnight
+  var REOPENS = Date.UTC(2027, 10, 2);    // 2 November 2027, midnight
+
+  function check() {
+    var now = Date.now();
+    var closed = now >= CLOSES && now < REOPENS;
+    var onNote = /\/closed(\.html)?$/.test(location.pathname);
+    if (closed && !onNote) location.replace('closed.html');
+    if (!closed && onNote) location.replace('./');
+  }
+  check();
+  // A page left open moves over by itself when the link closes or reopens.
+  setInterval(check, 60000);
+  document.addEventListener('visibilitychange', check);
+})();
+
+/**
  * Connects these GitHub-hosted pages to the Google Apps Script back end.
  *
  * It provides the same google.script.run that the pages use inside Google, but sends each
